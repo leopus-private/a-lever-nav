@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>A-Lever Navigator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b0e11;color:#eaecef;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:#1a1e27;border-radius:16px;padding:40px;max-width:420px;width:90%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.logo{font-size:28px;font-weight:700;color:#f0b90b;margin-bottom:8px}
+.sub{color:#848e9c;font-size:14px;margin-bottom:32px}
+.status{margin-bottom:24px}
+.entry{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:10px;margin-bottom:10px;background:#262b35;cursor:pointer;text-decoration:none;color:#eaecef;transition:background .2s}
+.entry:hover{background:#2b3139}
+.entry .name{font-size:15px;font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-left:12px}
+.dot.checking{background:#848e9c;animation:pulse 1s infinite}
+.dot.online{background:#0ecb81}
+.dot.offline{background:#f6465d}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.msg{font-size:13px;color:#848e9c;margin-top:16px}
+.auto{color:#f0b90b;font-size:14px;margin-top:20px;display:none}
+.btn{display:inline-block;margin-top:20px;padding:12px 32px;background:#f0b90b;color:#181a20;font-weight:600;border-radius:8px;text-decoration:none;font-size:15px;transition:background .2s}
+.btn:hover{background:#d4a20a}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">A-Lever</div>
+  <div class="sub">Service Navigator</div>
+  <div class="status" id="status"></div>
+  <div class="auto" id="auto-msg">Redirecting...</div>
+  <div class="msg">Checking available servers...</div>
+</div>
+<script>
+const DOMAINS = [
+  { name: 'Primary', url: 'https://a-lever.net' },
+  { name: 'Backup',  url: 'http://89.127.233.230' }
+];
+
+const statusEl = document.getElementById('status');
+const autoMsg = document.getElementById('auto-msg');
+let redirected = false;
+
+DOMAINS.forEach((d, i) => {
+  const row = document.createElement('a');
+  row.className = 'entry';
+  row.href = d.url + '/app/';
+  row.target = '_self';
+  row.innerHTML = `<span class="name">${d.name} — ${d.url.replace(/https?:\/\//, '')}</span><span class="dot checking" id="dot-${i}"></span>`;
+  statusEl.appendChild(row);
+});
+
+function checkDomain(d, i) {
+  const img = new Image();
+  const t = setTimeout(() => { markOffline(i); }, 5000);
+  img.onload = img.onerror = function() {
+    clearTimeout(t);
+    if (this.naturalWidth > 0 || this.complete) {
+      markOnline(i, d.url);
+    }
+    markOnline(i, d.url);
+  };
+  img.src = d.url + '/favicon.ico?_=' + Date.now();
+}
+
+function markOnline(i, url) {
+  const dot = document.getElementById('dot-' + i);
+  if (!dot || dot.classList.contains('online')) return;
+  dot.className = 'dot online';
+  if (!redirected) {
+    redirected = true;
+    autoMsg.style.display = 'block';
+    setTimeout(() => { window.location.href = url + '/app/'; }, 800);
+  }
+}
+
+function markOffline(i) {
+  const dot = document.getElementById('dot-' + i);
+  if (!dot || dot.classList.contains('online')) return;
+  dot.className = 'dot offline';
+}
+
+DOMAINS.forEach((d, i) => checkDomain(d, i));
+</script>
+</body>
+</html>
